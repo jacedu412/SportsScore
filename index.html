@@ -82,7 +82,7 @@
 <body>
 
     <div class="card">
-        <h2>2026年 第5回 進学模擬テスト 体操テスト 評価表Ⅰ</h2>
+        <h2 id="title">2026年 第5回 進学模擬テスト 体操テスト 評価表Ⅰ</h2>
         
         <label class="section-label">受験番号</label>
         <input type="text" id="studentId" placeholder="受験番号を入力" inputmode="numeric" maxlength="3">
@@ -126,6 +126,10 @@
             
                 <input type="radio" id="ken_other" name="ken" value="other">
                 <label for="ken_other">その他</label>
+            </div>
+            <div id="kenFailArea" style="display:none; margin-top:10px;">
+                <label><input type="checkbox" id="kenReason1">足をつく</label>
+                <label><input type="checkbox" id="kenReason2">ケンケンをしたが指示された場所で行わない</label>
             </div>
             <div id="kenOtherArea" class="other-area">
                 <input type="text" id="kenOtherText" placeholder="その他の内容">
@@ -192,22 +196,34 @@
     </div>
 
     <div class="card">
-        <h3>保存データ一覧・編集</h3>
-        <div id="listContainer"></div>
-    </div>
 
+        <h3>保存状況</h3>
+
+        保存件数：
+        <span id="recordCount">0</span> 件
+
+        <hr>
+
+        <h3>受験番号で編集</h3>
+
+        <input type="text" id="searchStudentId" placeholder="受験番号" onkeypress=" if(event.key==='Enter'){searchScore();}">
+        <button onclick="searchScore()">データ検索</button>
+
+    </div>
     <div class="card">
         <h3>出力・一括削除</h3>
         <button class="green" onclick="downloadCSV()">テキスト(CSV)出力</button>
-        <button class="red" onclick="clearData()">データ全削除</button>
         <textarea id="dataView" readonly></textarea>
     </div>
-
+    <div id="adminArea" class="card" style="display:none;">
+        <h3>管理者メニュー</h3>
+        <button class="red" onclick="clearData()">全データ削除</button>
+    </div>
     <script>
         const DB_NAME = 'ScoreDB';
         const STORE_NAME = 'scores';
         const CSV_HEADER = "日時,受験番号," + "線踏み得点,線踏みその他内容," +
-                                            "ケンケン得点,ケンケンその他内容," +
+                                            "ケンケン得点,足をつく,場所,ケンケンその他内容," +
                                             "体操座り得点,体操座りその他内容," +
                                             "スピード得点,スピードその他内容," +
                                             "スタートライン,他人,合計\n";
@@ -234,8 +250,49 @@
 
             setupOtherToggle('run1', 'run1_other', 'run1OtherArea');
             setupOtherToggle('ken', 'ken_other', 'kenOtherArea');
+            document
+            .querySelectorAll('input[name="ken"]')
+            .forEach(radio => {
+
+                radio.addEventListener('change', function () {
+
+                    document.getElementById(
+                        'kenFailArea'
+                    ).style.display =
+                        document.getElementById('ken_0').checked
+                        ? 'block'
+                        : 'none';
+
+                });
+
+            });
             setupOtherToggle('sit', 'sit_other', 'sitOtherArea');
             setupOtherToggle('speed', 'speed_other', 'speedOtherArea');
+
+            let adminTapCount = 0;
+
+            document.getElementById('title')
+            .addEventListener('click', function(){
+
+                adminTapCount++;
+
+                if(adminTapCount >= 5){
+                    const pass =
+                        prompt("管理者パスワード");
+
+                    if(pass === "1234"){
+
+                        const adminArea =
+                            document.getElementById('adminArea');
+
+                        console.log(adminArea);
+
+                        adminArea.style.display = 'block';
+
+                    }
+                    adminTapCount = 0;
+                }
+            });
         };
 
         function setupOtherToggle(groupName, otherId, areaId) {
@@ -400,6 +457,8 @@
                 run1IsOther,
 
                 ken,
+                kenReason1:document.getElementById('kenReason1').checked,
+                kenReason2:document.getElementById('kenReason2').checked,
                 kenOtherText,
                 kenIsOther,
 
@@ -474,7 +533,14 @@
                 } else {
                     setRadioVal('ken', row.ken);
                 }
-                
+                document.getElementById('kenReason1').checked =
+                    row.kenReason1 || false;
+
+                document.getElementById('kenReason2').checked =
+                    row.kenReason2 || false;
+
+                document.getElementById('kenFailArea').style.display =
+                    row.ken === 0 ? 'block' : 'none';
                 //体操すわり
                 if (row.sitIsOther) {
                     document.getElementById('sit_other').checked = true;
@@ -533,6 +599,10 @@
             document.getElementById('run1OtherPoint').value = '';
             document.getElementById('run1OtherArea').style.display = 'none';
 
+            document.getElementById('kenReason1').checked = false;
+            document.getElementById('kenReason2').checked = false;
+
+            document.getElementById('kenFailArea').style.display = 'none';
             document.getElementById('kenOtherText').value = '';
             document.getElementById('kenOtherPoint').value = '';
             document.getElementById('kenOtherArea').style.display = 'none';
@@ -567,6 +637,8 @@
                     `${row.run1},` +
                     `${row.run1OtherText || ''},` +
                     `${row.ken},` +
+                    `${row.kenReason1 ? "1" : ""},` +
+                    `${row.kenReason2 ? "1" : ""},` +
                     `${row.kenOtherText || ''},` +
                     `${row.sit},` +
                     `${row.sitOtherText || ''},` +
@@ -602,6 +674,7 @@
 
 
                 document.getElementById('dataView').value = csv;
+                document.getElementById('recordCount').textContent = request.result.length;
                 document.getElementById('listContainer').innerHTML = listHtml || '<p style="color:#8e8e93; font-size:14px;">保存されたデータはありません</p>';
             };
         }
@@ -621,18 +694,72 @@
             link.click();
         }
 
-        async function clearData() {
-            if (!confirm('保存データを全削除しますか？')) return;
+        async function searchScore() {
+            const targetId =
+                document.getElementById(
+                    'searchStudentId'
+                ).value.trim();
+
+            if (!targetId) {
+                alert('受験番号を入力してください');
+                return;
+            }
 
             const db = await openDB();
-            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const tx =
+                db.transaction(STORE_NAME, 'readonly');
+            const store =
+                tx.objectStore(STORE_NAME);
+            const request =
+                store.getAll();
+
+            request.onsuccess = function() {
+                const row =
+                    request.result.find(
+                        x => x.studentId === targetId
+                    );
+                if (!row) {
+                    alert(
+                        `${targetId} のデータはありません`
+                    );
+                    return;
+                }
+                editScore(row.id);
+            };
+
+        }
+
+        async function clearData() {
+
+            const code =
+                prompt(
+                    "DELETE と入力すると削除します"
+                );
+
+            if(code !== "DELETE"){
+                return;
+            }
+
+            const db = await openDB();
+
+            const tx =
+                db.transaction(
+                    STORE_NAME,
+                    'readwrite'
+                );
+
             tx.objectStore(STORE_NAME).clear();
 
             tx.oncomplete = () => {
+
                 resetForm();
                 renderData();
+
+                alert("削除しました");
+
             };
         }
+        
     </script>
     <script>
         if ("serviceWorker" in navigator) {
