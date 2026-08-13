@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="manifest" href="manifest.json">
+    <title>複数項目・点数入力（ラジオボタン）</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 20px; max-width: 650px; margin: auto; background-color: #f4f4f7; }
+        .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        
+        label.section-label { display: block; margin-top: 15px; font-weight: bold; font-size: 15px; color: #333; }
+        select, button { width: 100%; padding: 14px; margin-top: 6px; font-size: 16px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 10px; }
+        
+        .item-row { margin-top: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .item-title { font-weight: bold; margin-bottom: 8px; display: block; font-size: 16px; }
+        .radio-group { display: flex; gap: 8px; }
+        
+        .radio-group input[type="radio"] { display: none; }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .radio-group label {
+            display: block;
+            text-align: left;
+
+            padding: 12px;
+            background-color: #e9e9eb;
+            border-radius: 10px;
+
+            font-size: 14px;
+            font-weight: normal;
+            line-height: 1.4;
+
+            white-space: normal;
+        }
+
+        .radio-group input[type="radio"]:checked + label {
+            background-color: #007AFF;
+            color: white;
+        }
+        .other-area{
+            display:none;
+            gap:10px;
+            margin-top:10px;
+            align-items:center;
+            width:100%;
+        }
+
+        .other-area input[type="text"]{
+            flex:1;
+            width:auto;
+            padding:12px;
+            font-size:16px;
+        }
+
+        .other-area input[type="number"]{
+            width:70px;
+            flex:none;
+            font-size:20px;
+            text-align:center;
+        }
+
+        button.primary { background-color: #007AFF; color: white; border: none; font-weight: bold; margin-top: 20px; font-size: 18px; }
+        button.cancel { background-color: #8E8E93; color: white; border: none; font-weight: bold; margin-top: 8px; display: none; }
+        button.green { background-color: #34C759; color: white; border: none; font-weight: bold; }
+        button.red { background-color: #FF3B30; color: white; border: none; font-weight: bold; }
+        textarea { width: 100%; height: 120px; margin-top: 10px; font-family: monospace; border-radius: 8px; border: 1px solid #ccc; }
+
+        /* 編集リスト用のスタイル */
+        .record-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .record-info { font-size: 15px; color: #333; }
+        .record-sub { font-size: 12px; color: #8e8e93; margin-top: 2px; }
+        button.edit-btn { width: auto; padding: 8px 16px; font-size: 14px; margin: 0; background-color: #E5E5EA; color: #007AFF; border: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>2026年 第5回 進学模擬テスト 体操テスト 評価表Ⅰ</h2>
+        
+        <label class="section-label">受験番号</label>
+        <input type="text" id="studentId" placeholder="受験番号を入力" inputmode="numeric" maxlength="3">
+
+        <div class="item-row">
+            <span class="item-title">○線を順序通りに踏んで走る(3点)</span>
+
+            <div class="radio-group">
+
+                <input type="radio" id="run1_3" name="run1" value="3">
+                <label for="run1_3">できる（3点）</label>
+
+                <input type="radio" id="run1_1" name="run1" value="1">
+                <label for="run1_1">
+                    順序通り進めるが線を踏まずに折り返す（1点）
+                </label>
+
+                <input type="radio" id="run1_0" name="run1" value="0">
+                <label for="run1_0">
+                    線を踏む順序が違う（0点）
+                </label>
+
+                <input type="radio" id="run1_other" name="run1" value="other">
+                <label for="run1_other">その他</label>
+            </div>
+            <div id="run1OtherArea" class="other-area">
+                <input type="text" id="run1OtherText" placeholder="その他の内容">
+                <input type="number" id="run1OtherPoint" placeholder="点" min="0" max="3">
+            </div>
+
+        </div>
+        <div class="item-row">
+            <span class="item-title">○ケンケン</span>
+
+            <div class="radio-group">
+                <input type="radio" id="ken_1" name="ken" value="1">
+                <label for="ken_1">できる(1点)</label>
+
+                <input type="radio" id="ken_0" name="ken" value="0">
+                <label for="ken_0">できない(0点)</label>
+            
+                <input type="radio" id="ken_other" name="ken" value="other">
+                <label for="ken_other">その他</label>
+            </div>
+            <div id="kenOtherArea" class="other-area">
+                <input type="text" id="kenOtherText" placeholder="その他の内容">
+                <input type="number" id="kenOtherPoint" placeholder="点" min="0" max="1">
+            </div>        
+        </div>
+
+        <div class="item-row">
+            <span class="item-title">○体操座りをする</span>
+
+            <div class="radio-group">
+                <input type="radio" id="sit_1" name="sit" value="1">
+                <label for="sit_1">できる(1点)</label>
+
+                <input type="radio" id="sit_0" name="sit" value="0">
+                <label for="sit_0">できない(0点)</label>
+
+                <input type="radio" id="sit_other" name="sit" value="other">
+                <label for="sit_other">その他</label>
+            </div>
+            <div id="sitOtherArea" class="other-area">
+                <input type="text" id="sitOtherText" placeholder="その他の内容">
+                <input type="number" id="sitOtherPoint" placeholder="点" min="0" max="1">
+            </div>
+        </div>
+
+        <div class="item-row">
+            <span class="item-title">○スピード</span>
+
+            <div class="radio-group">
+                <input type="radio" id="speed_2" name="speed" value="2">
+                <label for="speed_2">13秒未満（2点）</label>
+
+                <input type="radio" id="speed_1" name="speed" value="1">
+                <label for="speed_1">13秒以上15秒未満（1点）</label>
+
+                <input type="radio" id="speed_0" name="speed" value="0">
+                <label for="speed_0">15秒以上（0点）</label>
+
+                <input type="radio" id="speed_other" name="speed" value="other">
+                <label for="speed_other">その他</label>
+            </div>
+            <div id="speedOtherArea" class="other-area">
+                <input type="text" id="speedOtherText" placeholder="その他の内容">
+                <input type="number" id="speedOtherPoint" placeholder="点" min="0" max="2">
+            </div>
+        </div>
+
+        <div class="item-row">
+            <span class="item-title">減点項目</span>
+
+            <label>
+                <input type="checkbox" id="minus1">
+                スタートラインを意識しない
+            </label>
+
+            <label>
+                <input type="checkbox" id="minus2">
+                他人を見ながら行う
+            </label>
+        </div>
+        <button id="saveBtn" class="primary" onclick="saveScore()">データ保存</button>
+        <button id="cancelBtn" class="cancel" onclick="resetForm()">編集をキャンセル</button>
+    </div>
+
+    <div class="card">
+        <h3>保存データ一覧・編集</h3>
+        <div id="listContainer"></div>
+    </div>
+
+    <div class="card">
+        <h3>出力・一括削除</h3>
+        <button class="green" onclick="downloadCSV()">テキスト(CSV)出力</button>
+        <button class="red" onclick="clearData()">データ全削除</button>
+        <textarea id="dataView" readonly></textarea>
+    </div>
+
+    <script>
+        const DB_NAME = 'ScoreDB';
+        const STORE_NAME = 'scores';
+        const CSV_HEADER = "日時,受験番号," + "線踏み得点,線踏みその他内容," +
+                                            "ケンケン得点,ケンケンその他内容," +
+                                            "体操座り得点,体操座りその他内容," +
+                                            "スピード得点,スピードその他内容," +
+                                            "スタートライン,他人,合計\n";
+
+        let editingId = null; // 編集中のデータID（新規追加時は null）
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = function(event) {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        store.createIndex('studentId', 'studentId', { unique: false });
+                    }
+                };
+                request.onsuccess = event => resolve(event.target.result);
+                request.onerror = event => reject(event.target.error);
+            });
+        }
+
+        window.onload = function () {
+            renderData();
+
+            setupOtherToggle('run1', 'run1_other', 'run1OtherArea');
+            setupOtherToggle('ken', 'ken_other', 'kenOtherArea');
+            setupOtherToggle('sit', 'sit_other', 'sitOtherArea');
+            setupOtherToggle('speed', 'speed_other', 'speedOtherArea');
+        };
+
+        function setupOtherToggle(groupName, otherId, areaId) {
+            document
+                .querySelectorAll(`input[name="${groupName}"]`)
+                .forEach(radio => {
+                    radio.addEventListener('change', function () {
+                        const isOther =
+                            document.getElementById(otherId).checked;
+
+                        document.getElementById(areaId).style.display =
+                            isOther ? 'flex' : 'none';
+                    });
+                });
+        }
+
+        // 新規保存および更新処理
+        async function saveScore() {
+            const studentId = document.getElementById('studentId').value;
+            if (!studentId) {
+                alert('受験番号を入力してください');
+                return;
+            }
+
+            const getRadioVal = (name) => {
+                const checked = document.querySelector(`input[name="${name}"]:checked`);
+                return checked ? parseInt(checked.value) : null;
+            };
+
+            // 各項目の選択状態を取得
+            const selectedRun1 =
+                document.querySelector('input[name="run1"]:checked');
+
+            const selectedKen =
+                document.querySelector('input[name="ken"]:checked');
+
+            const selectedSit =
+                document.querySelector('input[name="sit"]:checked');
+
+            const selectedSpeed =
+                document.querySelector('input[name="speed"]:checked');
+
+            // 未選択チェック
+            if (!selectedRun1 || !selectedKen || !selectedSit || !selectedSpeed) {
+                alert('すべての評価項目を選択してください');
+                return;
+            }
+
+            // 線を順序通りに踏んで走る
+            const run1IsOther = selectedRun1.value === 'other';
+
+            let run1;
+
+            if (run1IsOther) {
+                const pointText =
+                    document.getElementById('run1OtherPoint').value;
+
+                if (pointText === '') {
+                    alert('線踏みの「その他」の点数を入力してください');
+                    return;
+                }
+
+                run1 = parseInt(pointText, 10);
+            } else {
+                run1 = parseInt(selectedRun1.value, 10);
+            }
+
+            const run1OtherText = run1IsOther
+                ? document.getElementById('run1OtherText').value.trim()
+                : '';
+
+            // ケンケン
+            const kenIsOther = selectedKen.value === 'other';
+
+            let ken;
+
+            if (kenIsOther) {
+                const pointText =
+                    document.getElementById('kenOtherPoint').value;
+
+                if (pointText === '') {
+                    alert('ケンケンの「その他」の点数を入力してください');
+                    return;
+                }
+
+                ken = parseInt(pointText, 10);
+            } else {
+                ken = parseInt(selectedKen.value, 10);
+            }
+
+            const kenOtherText = kenIsOther
+                ? document.getElementById('kenOtherText').value.trim()
+                : '';
+
+            // 体操座り
+            const sitIsOther = selectedSit.value === 'other';
+
+            let sit;
+
+            if (sitIsOther) {
+                const pointText =
+                    document.getElementById('sitOtherPoint').value;
+
+                if (pointText === '') {
+                    alert('体操座りの「その他」の点数を入力してください');
+                    return;
+                }
+
+                sit = parseInt(pointText, 10);
+            } else {
+                sit = parseInt(selectedSit.value, 10);
+            }
+
+            const sitOtherText = sitIsOther
+                ? document.getElementById('sitOtherText').value.trim()
+                : '';
+
+            // スピード
+            const speedIsOther = selectedSpeed.value === 'other';
+
+            let speed;
+
+            if (speedIsOther) {
+                const pointText =
+                    document.getElementById('speedOtherPoint').value;
+
+                if (pointText === '') {
+                    alert('スピードの「その他」の点数を入力してください');
+                    return;
+                }
+
+                speed = parseInt(pointText, 10);
+            } else {
+                speed = parseInt(selectedSpeed.value, 10);
+            }
+
+            const speedOtherText = speedIsOther
+                ? document.getElementById('speedOtherText').value.trim()
+                : '';
+            //減点
+            const penalty =
+                (document.getElementById('minus1').checked ? 1 : 0) +
+                (document.getElementById('minus2').checked ? 1 : 0);
+
+            const total = run1 + ken + sit + speed - penalty;
+
+            if (run1 === null || ken === null || sit === null || speed === null) {
+                alert('すべての評価項目を選択してください');
+                return;
+            }
+
+            const now = new Date().toLocaleString('ja-JP');
+            const db = await openDB();
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+
+            const record = {
+                studentId,
+
+                run1,
+                run1OtherText,
+                run1IsOther,
+
+                ken,
+                kenOtherText,
+                kenIsOther,
+
+                sit,
+                sitOtherText,
+                sitIsOther,
+
+                speed,
+                speedOtherText,
+                speedIsOther,
+
+                minus1:
+                    document.getElementById('minus1').checked,
+
+                minus2:
+                    document.getElementById('minus2').checked,
+
+                penalty,
+                total,
+                timestamp: now,
+                synced: false
+            };
+
+            // 編集モードの場合はIDを指定して上書き更新 (put)
+            if (editingId !== null) {
+                record.id = editingId;
+                store.put(record);
+            } else {
+                console.log(record);
+                store.add(record);
+            }
+
+            await new Promise(resolve => tx.oncomplete = resolve);
+
+            alert(editingId !== null ? `${studentId} のデータを更新しました` : `${studentId} のデータを保存しました`);
+            resetForm();
+            renderData();
+        }
+
+        // データの読み込み（フォームに復元）
+        async function editScore(id) {
+
+            const db = await openDB();
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+
+            const request = store.get(id);
+
+            request.onsuccess = function () {
+
+                const row = request.result;
+
+                if (!row) return;
+
+                document.getElementById('studentId').value = row.studentId || '';
+
+                //線を順序通りに踏んで走る
+                if (row.run1IsOther) {
+                    document.getElementById('run1_other').checked = true;
+                    document.getElementById('run1OtherArea').style.display = 'flex';
+                    document.getElementById('run1OtherText').value = row.run1OtherText || '';
+                    document.getElementById('run1OtherPoint').value = row.run1;
+                } else {
+                    setRadioVal('run1', row.run1);
+                }
+                //ケンケン
+                if (row.kenIsOther) {
+                    document.getElementById('ken_other').checked = true;
+                    document.getElementById('kenOtherArea').style.display = 'flex';
+                    document.getElementById('kenOtherText').value = row.kenOtherText || '';
+                    document.getElementById('kenOtherPoint').value = row.ken;
+                } else {
+                    setRadioVal('ken', row.ken);
+                }
+                
+                //体操すわり
+                if (row.sitIsOther) {
+                    document.getElementById('sit_other').checked = true;
+                    document.getElementById('sitOtherArea').style.display = 'flex';
+                    document.getElementById('sitOtherText').value = row.sitOtherText || '';
+                    document.getElementById('sitOtherPoint').value = row.sit;
+                } else {
+                    setRadioVal('sit', row.sit);
+                }
+
+                //スピード
+                if (row.speedIsOther) {
+                    document.getElementById('speed_other').checked = true;
+                    document.getElementById('speedOtherArea').style.display = 'flex';
+                    document.getElementById('speedOtherText').value = row.speedOtherText || '';
+                    document.getElementById('speedOtherPoint').value = row.speed;
+                } else {
+                    setRadioVal('speed', row.speed);
+                }
+
+                document.getElementById('minus1').checked =
+                    row.minus1 || false;
+
+                document.getElementById('minus2').checked =
+                    row.minus2 || false;
+
+                editingId = id;
+
+                document.getElementById('saveBtn').innerText =
+                    'データを更新';
+
+                document.getElementById('cancelBtn').style.display =
+                    'block';
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            };
+        }
+
+        function setRadioVal(name, value) {
+            const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        function resetForm() {
+            editingId = null;
+            document.getElementById('studentId').value = '';
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+
+            document.getElementById('minus1').checked = false;
+            document.getElementById('minus2').checked = false;
+
+            document.getElementById('run1OtherText').value = '';
+            document.getElementById('run1OtherPoint').value = '';
+            document.getElementById('run1OtherArea').style.display = 'none';
+
+            document.getElementById('kenOtherText').value = '';
+            document.getElementById('kenOtherPoint').value = '';
+            document.getElementById('kenOtherArea').style.display = 'none';
+
+            document.getElementById('sitOtherText').value = '';
+            document.getElementById('sitOtherPoint').value = '';
+            document.getElementById('sitOtherArea').style.display = 'none';
+
+            document.getElementById('speedOtherText').value = '';
+            document.getElementById('speedOtherPoint').value = '';
+            document.getElementById('speedOtherArea').style.display = 'none';
+
+            document.getElementById('saveBtn').innerText = 'データ保存';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        async function renderData() {
+            const db = await openDB();
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const request = store.getAll();
+
+            request.onsuccess = function() {
+                let csv = CSV_HEADER;
+                let listHtml = '';
+
+            request.result.forEach(row => {
+
+                csv +=
+                    `${row.timestamp},` +
+                    `${row.studentId},` +
+                    `${row.run1},` +
+                    `${row.run1OtherText || ''},` +
+                    `${row.ken},` +
+                    `${row.kenOtherText || ''},` +
+                    `${row.sit},` +
+                    `${row.sitOtherText || ''},` +
+                    `${row.speed},` +
+                    `${row.speedOtherText || ''},` +
+                    `${row.minus1 ? -1 : 0},` +
+                    `${row.minus2 ? -1 : 0},` +
+                    `${row.total}\n`;
+
+                listHtml += `
+                    <div class="record-item">
+                        <div>
+                            <div class="record-info">
+                                <strong>${row.studentId}</strong>
+                                合計 ${row.total}点
+                            </div>
+
+                            <div class="record-sub">
+                                線:${row.run1}
+                                ケ:${row.ken}
+                                座:${row.sit}
+                                速:${row.speed}
+                            </div>
+                        </div>
+
+                        <button class="edit-btn"
+                            onclick="editScore(${row.id})">
+                            編集
+                        </button>
+                    </div>
+                `;
+            });
+
+
+                document.getElementById('dataView').value = csv;
+                document.getElementById('listContainer').innerHTML = listHtml || '<p style="color:#8e8e93; font-size:14px;">保存されたデータはありません</p>';
+            };
+        }
+
+        function downloadCSV() {
+            const csvData = document.getElementById('dataView').value;
+            if (!csvData || csvData === CSV_HEADER) {
+                alert('保存するデータがありません');
+                return;
+            }
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, csvData], { type: 'text/csv;charset=utf-8;' });
+            
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `採点結果_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        async function clearData() {
+            if (!confirm('保存データを全削除しますか？')) return;
+
+            const db = await openDB();
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+
+            tx.oncomplete = () => {
+                resetForm();
+                renderData();
+            };
+        }
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                .then(() => console.log("Service Worker登録完了"))
+                .catch(err => console.error(err));
+            });
+        }
+    </script>
+</body>
+</html>
