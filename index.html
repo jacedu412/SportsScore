@@ -190,6 +190,13 @@
                 >
                 <button
                     type="button"
+                    id="confirmStudentBtn"
+                    onclick="confirmStudent()"
+                >
+                    確定
+                </button>
+                <button
+                    type="button"
                     id="changeStudentBtn"
                     onclick="changeStudent()"
                     style="display:none;"
@@ -483,7 +490,7 @@
 
             renderData();
             updateCandidateCount();
-            setupStudentLookup();
+            //setupStudentLookup();
 
             setupOtherToggle('run1', 'run1_other', 'run1OtherArea');            
             setupOtherToggle('ken', 'ken_other', 'kenOtherArea');
@@ -676,6 +683,62 @@
             message.textContent = text;
             message.className =
                 `student-message ${type}`;
+        }
+
+        async function confirmStudent() {
+
+            const studentId =
+                document.getElementById(
+                    'studentId'
+                ).value.trim();
+
+            if (!studentId) {
+                alert('受験番号を入力してください');
+                return;
+            }
+
+            const candidate =
+                await getCandidateByStudentId(studentId);
+
+            if (!candidate) {
+
+                currentCandidate = null;
+
+                showStudentMessage(
+                    'この受験番号は名簿に登録されていません',
+                    'error'
+                );
+
+                return;
+            }
+
+            currentCandidate = candidate;
+
+            document.getElementById(
+                'studentName'
+            ).textContent = candidate.name;
+
+            document.getElementById(
+                'studentGender'
+            ).textContent = candidate.gender;
+
+            showStudentMessage(
+                '受験者を確認しました',
+                'success'
+            );
+
+            lockStudentId();
+            document.getElementById(
+                'confirmStudentBtn'
+            ).disabled = true;
+
+            document.getElementById(
+                'changeStudentBtn'
+            ).style.display = 'block';
+
+            document.getElementById(
+                'confirmStudentBtn'
+            ).style.display = 'none';
         }
 
         function setupOtherToggle(groupName, otherId, areaId) {
@@ -1033,6 +1096,10 @@
 
         function resetForm() {
 
+            document.getElementById(
+                'confirmStudentBtn'
+            ).disabled = false;
+
             editingId = null;
             currentCandidate = null;
 
@@ -1091,6 +1158,11 @@
             document.getElementById(
                 'changeStudentBtn'
             ).style.display = 'none';
+
+            document.getElementById(
+                'confirmStudentBtn'
+            ).style.display = 'block';
+
         }
 
         function changeStudent() {
