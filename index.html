@@ -65,6 +65,22 @@
             font-size:20px;
             text-align:center;
         }
+           .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px
+            }
+
+        .field input,
+        .field select,
+        #searchStudentId {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            background: #fff;
+        }
 
         button.primary { background-color: #007AFF; color: white; border: none; font-weight: bold; margin-top: 20px; font-size: 18px; }
         button.cancel { background-color: #8E8E93; color: white; border: none; font-weight: bold; margin-top: 8px; display: none; }
@@ -77,16 +93,126 @@
         .record-info { font-size: 15px; color: #333; }
         .record-sub { font-size: 12px; color: #8e8e93; margin-top: 2px; }
         button.edit-btn { width: auto; padding: 8px 16px; font-size: 14px; margin: 0; background-color: #E5E5EA; color: #007AFF; border: none; font-weight: bold; }
+
+        .student-info {
+            margin-top: 12px;
+            padding: 14px;
+            background-color: #f2f7ff;
+            border: 1px solid #b8d6ff;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .student-info strong {
+            color: #007AFF;
+            font-size: 18px;
+        }
+
+        .student-message {
+            margin-top: 8px;
+            min-height: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .student-message.error {
+            color: #FF3B30;
+        }
+
+        .student-message.success {
+            color: #248A3D;
+        }
+
+        #studentId:disabled {
+            color: #333;
+            background-color: #e5e5ea;
+            opacity: 1;
+            -webkit-text-fill-color: #333;
+        }
+        .student-row{
+            display:flex;
+            gap:8px;
+            align-items:center;
+        }
+
+        .student-row input{
+            flex:1;
+        }
+
+        #changeStudentBtn{
+            width:90px;
+            margin-top:0;
+            background:#FF9500;
+            color:white;
+            border:none;
+            font-size:14px;
+            font-weight:bold;
+        }
+        .import-status {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f4f4f7;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        button.orange {
+            background-color: #FF9500;
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+        #timerArea{
+            margin-top:15px;
+            margin-bottom:30px;
+            padding-bottom:20px;
+            border-bottom:1px solid #eee;
+        }
     </style>
 </head>
 <body>
 
     <div class="card">
         <h2 id="title">2026年 第5回 進学模擬テスト 体操テスト 評価表Ⅰ</h2>
-        
-        <label class="section-label">受験番号</label>
-        <input type="text" id="studentId" placeholder="受験番号を入力" inputmode="numeric" maxlength="3">
+        <div class="field">
+            <label class="section-label">受験番号</label>
 
+            <div class="student-row">
+                <input
+                    type="text"
+                    id="studentId"
+                    placeholder="受験番号"
+                    inputmode="numeric"
+                    maxlength="3"
+                    autocomplete="off"
+                >
+                <button
+                    type="button"
+                    id="changeStudentBtn"
+                    onclick="changeStudent()"
+                    style="display:none;"
+                >
+                    修正
+                </button>
+
+            </div>
+
+            <div id="studentInfo" class="student-info">
+                <div>
+                    氏名：
+                    <strong id="studentName">未選択</strong>
+                </div>
+
+                <div>
+                    性別：
+                    <strong id="studentGender">未選択</strong>
+                </div>
+            </div>
+
+            <div id="studentMessage" class="student-message"></div>
+        </div>
         <div class="item-row">
             <span class="item-title">○線を順序通りに踏んで走る(3点)</span>
 
@@ -158,7 +284,31 @@
 
         <div class="item-row">
             <span class="item-title">○スピード</span>
+            <div id="timerArea" style="margin-top:15px;">
 
+                <div style="
+                    text-align:center;
+                    font-size:36px;
+                    font-weight:bold;
+                    color:#007AFF;
+                    margin-bottom:10px;
+                ">
+                    <span id="timerDisplay">0.00</span> 秒
+                </div>
+
+                <button type="button"
+                        class="green"
+                        onclick="startTimer()">
+                    スタート
+                </button>
+
+                <button type="button"
+                        class="red"
+                        onclick="stopTimer()">
+                    ストップ
+                </button>
+
+            </div>
             <div class="radio-group">
                 <input type="radio" id="speed_2" name="speed" value="2">
                 <label for="speed_2">13秒未満（2点）</label>
@@ -209,6 +359,8 @@
         <input type="text" id="searchStudentId" placeholder="受験番号" onkeypress=" if(event.key==='Enter'){searchScore();}">
         <button onclick="searchScore()">データ検索</button>
 
+        <div id="listContainer"></div>
+
     </div>
     <div class="card">
         <h3>出力・一括削除</h3>
@@ -216,39 +368,124 @@
         <textarea id="dataView" readonly></textarea>
     </div>
     <div id="adminArea" class="card" style="display:none;">
+
         <h3>管理者メニュー</h3>
-        <button class="red" onclick="clearData()">全データ削除</button>
+
+        <h4>受験者名簿の取込</h4>
+
+        <p style="font-size:14px; line-height:1.6;">
+            「受験番号,氏名,性別」のCSVファイルを選択してください。
+        </p>
+
+        <input
+            type="file"
+            id="studentCsvFile"
+            accept=".csv,text/csv"
+            style="width:100%; margin-top:8px;"
+        >
+
+        <button
+            class="orange"
+            onclick="importStudentCSV()"
+        >
+            受験者名簿を取り込む
+        </button>
+
+        <div id="importStatus" class="import-status">
+            登録済み受験者数：
+            <strong id="candidateCount">0</strong> 名
+        </div>
+
+        <hr style="margin:25px 0;">
+
+        <h4>採点データの削除</h4>
+
+        <button class="red" onclick="clearData()">
+            全採点データ削除
+        </button>
+
     </div>
     <script>
         const DB_NAME = 'ScoreDB';
         const STORE_NAME = 'scores';
-        const CSV_HEADER = "日時,受験番号," + "線踏み得点,線踏みその他内容," +
-                                            "ケンケン得点,足をつく,場所,ケンケンその他内容," +
-                                            "体操座り得点,体操座りその他内容," +
-                                            "スピード得点,スピードその他内容," +
-                                            "スタートライン,他人,合計\n";
+        const CANDIDATE_STORE_NAME = 'candidates';
 
-        let editingId = null; // 編集中のデータID（新規追加時は null）
+        let editingId = null;
+        let currentCandidate = null;
+        let studentLocked = false;
+        const CSV_HEADER = "日時,受験番号,氏名,性別," +
+                            "線踏み得点,線踏みその他内容," +
+                            "ケンケン得点,足をつく,場所,ケンケンその他内容," +
+                            "体操座り得点,体操座りその他内容," +
+                            "スピード秒数,スピード得点,スピードその他内容," +
+                            "スタートライン,他人,合計\n";
+        let timerStart = null;
+        let timerInterval = null;
+        let measuredTime = null;
 
         function openDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, 1);
+
+                const request = indexedDB.open(DB_NAME, 2);
+
                 request.onupgradeneeded = function(event) {
+
                     const db = event.target.result;
+
                     if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-                        store.createIndex('studentId', 'studentId', { unique: false });
+
+                        const scoreStore = db.createObjectStore(
+                            STORE_NAME,
+                            {
+                                keyPath: 'id',
+                                autoIncrement: true
+                            }
+                        );
+
+                        scoreStore.createIndex(
+                            'studentId',
+                            'studentId',
+                            {
+                                unique: false
+                            }
+                        );
+                    }
+
+                    if (!db.objectStoreNames.contains(CANDIDATE_STORE_NAME)) {
+
+                        const candidateStore = db.createObjectStore(
+                            CANDIDATE_STORE_NAME,
+                            {
+                                keyPath: 'studentId'
+                            }
+                        );
+
+                        candidateStore.createIndex(
+                            'name',
+                            'name',
+                            {
+                                unique: false
+                            }
+                        );
                     }
                 };
-                request.onsuccess = event => resolve(event.target.result);
-                request.onerror = event => reject(event.target.error);
+
+                request.onsuccess = event => {
+                    resolve(event.target.result);
+                };
+
+                request.onerror = event => {
+                    reject(event.target.error);
+                };
             });
         }
-
         window.onload = function () {
-            renderData();
 
-            setupOtherToggle('run1', 'run1_other', 'run1OtherArea');
+            renderData();
+            updateCandidateCount();
+            setupStudentLookup();
+
+            setupOtherToggle('run1', 'run1_other', 'run1OtherArea');            
             setupOtherToggle('ken', 'ken_other', 'kenOtherArea');
             document
             .querySelectorAll('input[name="ken"]')
@@ -295,6 +532,152 @@
             });
         };
 
+        function setupStudentLookup() {
+
+            const studentIdInput =
+                document.getElementById('studentId');
+
+            studentIdInput.addEventListener(
+                'input',
+                async function () {
+
+                    if (studentLocked) {
+                        return;
+                    }
+
+                    const studentId =
+                        studentIdInput.value.trim();
+
+                    console.log("入力", studentId);
+
+                    clearStudentDisplay();
+
+                    if (!studentId) {
+                        currentCandidate = null;
+                        return;
+                    }
+
+                    /*
+                    * maxlengthが3の場合、3桁入力された段階で検索します。
+                    * 受験番号が3桁以外の場合は、この判定を変更してください。
+                    */
+                    if (!studentId) {
+                        return;
+                    }
+
+                    const candidate =
+                        await getCandidateByStudentId(studentId);
+
+                    if (!candidate) {
+
+                        currentCandidate = null;
+
+                        showStudentMessage(
+                            'この受験番号は名簿に登録されていません',
+                            'error'
+                        );
+
+                        return;
+                    }
+
+                    currentCandidate = candidate;
+
+                    document.getElementById(
+                        'studentName'
+                    ).textContent = candidate.name;
+
+                    document.getElementById(
+                        'studentGender'
+                    ).textContent = candidate.gender;
+
+                    showStudentMessage(
+                        '受験者を確認しました。保存完了まで受験番号は変更できません。',
+                        'success'
+                    );
+
+                    /*
+                    * 正しい受験番号が見つかった時点でロックします。
+                    */
+                    lockStudentId();
+                    document.getElementById(
+                        'changeStudentBtn'
+                    ).style.display = 'block';
+                }
+            );
+        }
+
+        async function getCandidateByStudentId(studentId) {
+
+            const db = await openDB();
+
+            return new Promise((resolve, reject) => {
+
+                const tx = db.transaction(
+                    CANDIDATE_STORE_NAME,
+                    'readonly'
+                );
+
+                const store =
+                    tx.objectStore(CANDIDATE_STORE_NAME);
+
+                const request =
+                    store.get(String(studentId));
+
+                request.onsuccess = function () {
+                    resolve(request.result || null);
+                };
+
+                request.onerror = function () {
+                    reject(request.error);
+                };
+            });
+        }
+
+        function lockStudentId() {
+
+            studentLocked = true;
+
+            document.getElementById(
+                'studentId'
+            ).disabled = true;
+        }
+
+        function unlockStudentId() {
+
+            studentLocked = false;
+
+            document.getElementById(
+                'studentId'
+            ).disabled = false;
+        }
+
+        function clearStudentDisplay() {
+
+            document.getElementById(
+                'studentName'
+            ).textContent = '未選択';
+
+            document.getElementById(
+                'studentGender'
+            ).textContent = '未選択';
+
+            const message =
+                document.getElementById('studentMessage');
+
+            message.textContent = '';
+            message.className = 'student-message';
+        }
+
+        function showStudentMessage(text, type) {
+
+            const message =
+                document.getElementById('studentMessage');
+
+            message.textContent = text;
+            message.className =
+                `student-message ${type}`;
+        }
+
         function setupOtherToggle(groupName, otherId, areaId) {
             document
                 .querySelectorAll(`input[name="${groupName}"]`)
@@ -311,12 +694,31 @@
 
         // 新規保存および更新処理
         async function saveScore() {
-            const studentId = document.getElementById('studentId').value;
+            const studentId =
+                document.getElementById(
+                    'studentId'
+                ).value.trim();
+
             if (!studentId) {
                 alert('受験番号を入力してください');
                 return;
             }
 
+            if (!currentCandidate) {
+                alert(
+                    '受験者名簿に登録されている受験番号を入力してください'
+                );
+                return;
+            }
+
+            if (
+                currentCandidate.studentId !== studentId
+            ) {
+                alert(
+                    '表示されている受験者情報と受験番号が一致しません'
+                );
+                return;
+            }
             const getRadioVal = (name) => {
                 const checked = document.querySelector(`input[name="${name}"]:checked`);
                 return checked ? parseInt(checked.value) : null;
@@ -452,6 +854,16 @@
             const record = {
                 studentId,
 
+                studentName:
+                    currentCandidate
+                        ? currentCandidate.name
+                        : '',
+
+                studentGender:
+                    currentCandidate
+                        ? currentCandidate.gender
+                        : '',
+                
                 run1,
                 run1OtherText,
                 run1IsOther,
@@ -466,6 +878,7 @@
                 sitOtherText,
                 sitIsOther,
 
+                measuredTime,
                 speed,
                 speedOtherText,
                 speedIsOther,
@@ -514,7 +927,28 @@
                 if (!row) return;
 
                 document.getElementById('studentId').value = row.studentId || '';
+                currentCandidate = {
+                    studentId: row.studentId || '',
+                    name: row.studentName || '',
+                    gender: row.studentGender || ''
+                };
 
+                document.getElementById(
+                    'studentName'
+                ).textContent =
+                    row.studentName || '未登録';
+
+                document.getElementById(
+                    'studentGender'
+                ).textContent =
+                    row.studentGender || '未登録';
+
+                showStudentMessage(
+                    '編集中です。更新またはキャンセルするまで受験番号は変更できません。',
+                    'success'
+                );
+
+                lockStudentId();
                 //線を順序通りに踏んで走る
                 if (row.run1IsOther) {
                     document.getElementById('run1_other').checked = true;
@@ -552,6 +986,16 @@
                 }
 
                 //スピード
+                if(row.measuredTime){
+
+                    measuredTime = row.measuredTime;
+
+                    document.getElementById(
+                        'timerDisplay'
+                    ).textContent =
+                        Number(row.measuredTime)
+                        .toFixed(2);
+                }
                 if (row.speedIsOther) {
                     document.getElementById('speed_other').checked = true;
                     document.getElementById('speedOtherArea').style.display = 'flex';
@@ -588,7 +1032,24 @@
         }
 
         function resetForm() {
+
             editingId = null;
+            currentCandidate = null;
+
+            unlockStudentId();
+
+            document.getElementById(
+                'studentId'
+            ).value = '';
+
+            clearStudentDisplay();
+
+            document.querySelectorAll(
+                'input[type="radio"]'
+            ).forEach(r => {
+                r.checked = false;
+            });
+            
             document.getElementById('studentId').value = '';
             document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
 
@@ -617,8 +1078,52 @@
 
             document.getElementById('saveBtn').innerText = 'データ保存';
             document.getElementById('cancelBtn').style.display = 'none';
+
+            timerStart = null;
+            measuredTime = null;
+
+            clearInterval(timerInterval);
+
+            document.getElementById(
+                'timerDisplay'
+            ).textContent = '0.00';
+
+            document.getElementById(
+                'changeStudentBtn'
+            ).style.display = 'none';
         }
 
+        function changeStudent() {
+
+            const hasInput =
+                document.querySelector(
+                    'input[name="run1"]:checked'
+                ) ||
+                document.querySelector(
+                    'input[name="ken"]:checked'
+                ) ||
+                document.querySelector(
+                    'input[name="sit"]:checked'
+                ) ||
+                document.querySelector(
+                    'input[name="speed"]:checked'
+                );
+
+            let msg =
+                "受験番号を修正しますか？";
+
+            if(hasInput){
+                msg =
+                "入力済みの評価内容は消えます。\n\n受験番号を修正しますか？";
+            }
+
+            if(!confirm(msg)){
+                return;
+            }
+
+            resetForm();
+        }
+        
         async function renderData() {
             const db = await openDB();
             const tx = db.transaction(STORE_NAME, 'readonly');
@@ -631,22 +1136,26 @@
 
             request.result.forEach(row => {
 
-                csv +=
-                    `${row.timestamp},` +
-                    `${row.studentId},` +
-                    `${row.run1},` +
-                    `${row.run1OtherText || ''},` +
-                    `${row.ken},` +
-                    `${row.kenReason1 ? "1" : ""},` +
-                    `${row.kenReason2 ? "1" : ""},` +
-                    `${row.kenOtherText || ''},` +
-                    `${row.sit},` +
-                    `${row.sitOtherText || ''},` +
-                    `${row.speed},` +
-                    `${row.speedOtherText || ''},` +
-                    `${row.minus1 ? -1 : 0},` +
-                    `${row.minus2 ? -1 : 0},` +
-                    `${row.total}\n`;
+            csv +=
+                `${csvEscape(row.timestamp)},` +
+                `${csvEscape(row.studentId)},` +
+                `${csvEscape(row.studentName || '')},` +
+                `${csvEscape(row.studentGender || '')},` +
+                
+                `${row.run1},` +
+                `${csvEscape(row.run1OtherText || '')},` +
+                `${row.ken},` +
+                `${row.kenReason1 ? "1" : ""},` +
+                `${row.kenReason2 ? "1" : ""},` +
+                `${csvEscape(row.kenOtherText || '')},` +
+                `${row.sit},` +
+                `${csvEscape(row.sitOtherText || '')},` +
+                `${row.measuredTime || ''},` +
+                `${row.speed},` +
+                `${csvEscape(row.speedOtherText || '')},` +
+                `${row.minus1 ? -1 : 0},` +
+                `${row.minus2 ? -1 : 0},` +
+                `${row.total}\n`;
 
                 listHtml += `
                     <div class="record-item">
@@ -677,6 +1186,23 @@
                 document.getElementById('recordCount').textContent = request.result.length;
                 document.getElementById('listContainer').innerHTML = listHtml || '<p style="color:#8e8e93; font-size:14px;">保存されたデータはありません</p>';
             };
+        }
+
+        function csvEscape(value) {
+
+            const text =
+                String(value ?? '');
+
+            if (
+                text.includes(',') ||
+                text.includes('"') ||
+                text.includes('\n') ||
+                text.includes('\r')
+            ) {
+                return `"${text.replace(/"/g, '""')}"`;
+            }
+
+            return text;
         }
 
         function downloadCSV() {
@@ -729,6 +1255,346 @@
 
         }
 
+    async function importStudentCSV() {
+
+        const fileInput =
+            document.getElementById('studentCsvFile');
+
+        const status =
+            document.getElementById('importStatus');
+
+        if (!fileInput.files.length) {
+            alert('受験者名簿CSVを選択してください');
+            return;
+        }
+
+        const file = fileInput.files[0];
+
+        let text;
+
+        try {
+            text = await readCsvFile(file);
+        } catch (error) {
+            console.error(error);
+            alert('CSVファイルを読み込めませんでした');
+            return;
+        }
+
+        const rows = parseCSV(text);
+
+        if (rows.length < 2) {
+            alert('CSVに受験者データがありません');
+            return;
+        }
+
+        const header = rows[0].map(
+            value => value.trim()
+        );
+
+        const studentIdIndex =
+            header.indexOf('受験番号');
+
+        const nameIndex =
+            header.indexOf('氏名');
+
+        const genderIndex =
+            header.indexOf('性別');
+
+        if (
+            studentIdIndex === -1 ||
+            nameIndex === -1 ||
+            genderIndex === -1
+        ) {
+            alert(
+                'CSVの1行目に「受験番号,氏名,性別」が必要です'
+            );
+            return;
+        }
+
+        const candidates = [];
+
+        for (let i = 1; i < rows.length; i++) {
+
+            const row = rows[i];
+
+            const studentId =
+                String(row[studentIdIndex] || '').trim();
+
+            const name =
+                String(row[nameIndex] || '').trim();
+
+            const gender =
+                String(row[genderIndex] || '').trim();
+
+            /*
+            * 完全な空行は無視します。
+            */
+            if (!studentId && !name && !gender) {
+                continue;
+            }
+
+            if (!studentId || !name) {
+                alert(
+                    `${i + 1}行目の受験番号または氏名が空欄です`
+                );
+                return;
+            }
+
+            candidates.push({
+                studentId,
+                name,
+                gender
+            });
+        }
+
+        if (candidates.length === 0) {
+            alert('取り込める受験者がありません');
+            return;
+        }
+
+        /*
+        * CSV内の受験番号重複を確認します。
+        */
+        const idSet = new Set();
+
+        for (const candidate of candidates) {
+
+            if (idSet.has(candidate.studentId)) {
+                alert(
+                    `受験番号 ${candidate.studentId} がCSV内で重複しています`
+                );
+                return;
+            }
+
+            idSet.add(candidate.studentId);
+        }
+
+        const confirmImport = confirm(
+            `${candidates.length}名の受験者名簿を取り込みます。\n` +
+            `現在の受験者名簿は新しいCSVの内容に置き換わります。\n\n` +
+            `よろしいですか？`
+        );
+
+        if (!confirmImport) {
+            return;
+        }
+
+        try {
+
+            const db = await openDB();
+
+            const tx = db.transaction(
+                CANDIDATE_STORE_NAME,
+                'readwrite'
+            );
+
+            const store =
+                tx.objectStore(CANDIDATE_STORE_NAME);
+
+            /*
+            * 古い名簿を削除してから新しい名簿を登録します。
+            */
+            store.clear();
+
+            candidates.forEach(candidate => {
+                store.put(candidate);
+            });
+
+            await new Promise((resolve, reject) => {
+
+                tx.oncomplete = resolve;
+
+                tx.onerror = function () {
+                    reject(tx.error);
+                };
+
+                tx.onabort = function () {
+                    reject(tx.error);
+                };
+            });
+
+            status.innerHTML =
+                `登録済み受験者数：` +
+                `<strong id="candidateCount">` +
+                `${candidates.length}` +
+                `</strong> 名`;
+
+            fileInput.value = '';
+
+            alert(
+                `${candidates.length}名の受験者名簿を取り込みました`
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                '受験者名簿の登録中にエラーが発生しました'
+            );
+        }
+    }
+
+    function readCsvFile(file) {
+
+        return new Promise((resolve, reject) => {
+
+            const reader =
+                new FileReader();
+
+            reader.onload = function () {
+
+                try {
+
+                    const arrayBuffer =
+                        reader.result;
+
+                    /*
+                    * まずUTF-8として読み込みます。
+                    */
+                    let text = new TextDecoder(
+                        'utf-8'
+                    ).decode(arrayBuffer);
+
+                    /*
+                    * 文字化けを示す置換文字がある場合は
+                    * Shift-JISとして再読込します。
+                    */
+                    if (text.includes('\uFFFD')) {
+
+                        text = new TextDecoder(
+                            'shift-jis'
+                        ).decode(arrayBuffer);
+                    }
+
+                    /*
+                    * UTF-8 BOMを削除します。
+                    */
+                    text = text.replace(
+                        /^\uFEFF/,
+                        ''
+                    );
+
+                    resolve(text);
+
+                } catch (error) {
+                    reject(error);
+                }
+            };
+
+            reader.onerror = function () {
+                reject(reader.error);
+            };
+
+            reader.readAsArrayBuffer(file);
+        });
+    }  
+    
+    function parseCSV(text) {
+
+        const rows = [];
+
+        let row = [];
+        let field = '';
+        let insideQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+
+            const char = text[i];
+            const nextChar = text[i + 1];
+
+            if (char === '"') {
+
+                if (
+                    insideQuotes &&
+                    nextChar === '"'
+                ) {
+                    field += '"';
+                    i++;
+                } else {
+                    insideQuotes = !insideQuotes;
+                }
+
+            } else if (
+                char === ',' &&
+                !insideQuotes
+            ) {
+
+                row.push(field);
+                field = '';
+
+            } else if (
+                (char === '\n' || char === '\r') &&
+                !insideQuotes
+            ) {
+
+                if (
+                    char === '\r' &&
+                    nextChar === '\n'
+                ) {
+                    i++;
+                }
+
+                row.push(field);
+
+                if (
+                    row.some(value =>
+                        String(value).trim() !== ''
+                    )
+                ) {
+                    rows.push(row);
+                }
+
+                row = [];
+                field = '';
+
+            } else {
+
+                field += char;
+            }
+        }
+
+        row.push(field);
+
+        if (
+            row.some(value =>
+                String(value).trim() !== ''
+            )
+        ) {
+            rows.push(row);
+        }
+
+        return rows;
+    }
+
+        async function updateCandidateCount() {
+
+            const db = await openDB();
+
+            const tx = db.transaction(
+                CANDIDATE_STORE_NAME,
+                'readonly'
+            );
+
+            const store =
+                tx.objectStore(CANDIDATE_STORE_NAME);
+
+            const request =
+                store.count();
+
+            request.onsuccess = function () {
+
+                const countElement =
+                    document.getElementById(
+                        'candidateCount'
+                    );
+
+                if (countElement) {
+                    countElement.textContent =
+                        request.result;
+                }
+            };
+        }    
         async function clearData() {
 
             const code =
@@ -759,7 +1625,72 @@
 
             };
         }
-        
+
+        function startTimer() {
+
+            timerStart = Date.now();
+            measuredTime = null;
+
+            clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+
+                const elapsed =
+                    (Date.now() - timerStart) / 1000;
+
+                document.getElementById(
+                    'timerDisplay'
+                ).textContent =
+                    elapsed.toFixed(2);
+
+            }, 10);
+        }
+
+        function stopTimer() {
+
+            if(!timerStart){
+                return;
+            }
+
+            clearInterval(timerInterval);
+
+            measuredTime =
+                (Date.now() - timerStart) / 1000;
+
+            document.getElementById(
+                'timerDisplay'
+            ).textContent =
+                measuredTime.toFixed(2);
+
+            autoJudgeSpeed(measuredTime);
+        }
+        function autoJudgeSpeed(sec){
+
+            document
+                .querySelectorAll(
+                    'input[name="speed"]'
+                )
+                .forEach(r => r.checked = false);
+
+            if(sec < 13){
+
+                document.getElementById(
+                    'speed_2'
+                ).checked = true;
+
+            }else if(sec < 15){
+
+                document.getElementById(
+                    'speed_1'
+                ).checked = true;
+
+            }else{
+
+                document.getElementById(
+                    'speed_0'
+                ).checked = true;
+            }
+        }
     </script>
     <script>
         if ("serviceWorker" in navigator) {
