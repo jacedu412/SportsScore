@@ -170,56 +170,129 @@
             padding-bottom:20px;
             border-bottom:1px solid #eee;
         }
+        .student-header{
+            display:grid;
+            grid-template-columns: 180px 1fr 120px;
+            gap:12px;
+            align-items:end;
+            margin-bottom:10px;
+        }
+
+        .student-header label{
+            display:block;
+            font-size:14px;
+            font-weight:bold;
+            margin-bottom:6px;
+        }
+
+        .student-input-row{
+            display:flex;
+            gap:8px;
+        }
+
+        .student-input-row input{
+            flex:1;
+        }
+
+        #confirmStudentBtn{
+            width:70px;
+            height:44px;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            padding:0;
+            margin:0;
+
+            background:#34C759;
+            color:#fff;
+            border:none;
+            border-radius:8px;
+
+            font-size:16px;
+            font-weight:bold;
+        }
+        #studentName,
+        #studentGender{
+            background:#f5f5f5;
+            color:#333;
+        }
+
+        #studentName:read-only,
+        #studentGender:read-only{
+            background:#f5f5f5;
+        }
+        .student-input-row button{
+            width:70px !important;
+            flex:none;
+        }
+        #studentId,
+        #studentName,
+        #studentGender{
+            width:100%;
+            height:44px;
+            box-sizing:border-box;
+            padding:12px;
+            font-size:16px;
+            border:1px solid #bbb;
+            border-radius:8px;
+        }
+        .student-header{
+            display:grid;
+            grid-template-columns: 230px 1fr 150px;
+            gap:12px;
+            align-items:end;
+        }
+        #searchBtn{
+            width:120px;
+            height:44px;
+
+            padding:0;
+            margin:0;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            font-size:16px;
+            font-weight:bold;
+
+            border:1px solid #bbb;
+            border-radius:8px;
+
+            box-sizing:border-box;
+        }
+
     </style>
 </head>
 <body>
 
     <div class="card">
         <h2 id="title">2026年 第5回 進学模擬テスト 体操テスト 評価表Ⅰ</h2>
-        <div class="field">
-            <label class="section-label">受験番号</label>
+        <div class="student-header">
 
-            <div class="student-row">
-                <input
-                    type="text"
-                    id="studentId"
-                    placeholder="受験番号"
-                    inputmode="numeric"
-                    maxlength="3"
-                    autocomplete="off"
-                >
-                <button
-                    type="button"
-                    id="confirmStudentBtn"
-                    onclick="confirmStudent()"
-                >
-                    確定
-                </button>
-                <button
-                    type="button"
-                    id="changeStudentBtn"
-                    onclick="changeStudent()"
-                    style="display:none;"
-                >
-                    修正
-                </button>
+            <div class="field-id">
+                <label>受験番号</label>
 
-            </div>
-
-            <div id="studentInfo" class="student-info">
-                <div>
-                    氏名：
-                    <strong id="studentName">未選択</strong>
-                </div>
-
-                <div>
-                    性別：
-                    <strong id="studentGender">未選択</strong>
+                <div class="student-input-row">
+                    <input type="text" id="studentId" placeholder="受験番号" maxlength="3">
+                    <button id="confirmStudentBtn" onclick="confirmStudent()">確定</button>
+                    <button id="changeStudentBtn" onclick="changeStudent()" style="display:none;">クリア</button>
                 </div>
             </div>
 
-            <div id="studentMessage" class="student-message"></div>
+            <div class="field-name">
+                <label>名前</label>
+                <input type="text" id="studentName" placeholder="未確定" readonly>
+            </div>
+
+            <div class="field-gender">
+                <label>性別</label>
+                <input type="text" id="studentGender" placeholder="未確定" readonly>
+            </div>
         </div>
+        <div id="studentMessage" class="student-message"></div>
         <div class="item-row">
             <span class="item-title">○線を順序通りに踏んで走る(3点)</span>
 
@@ -363,10 +436,11 @@
 
         <h3>受験番号で編集</h3>
 
-        <input type="text" id="searchStudentId" placeholder="受験番号" onkeypress=" if(event.key==='Enter'){searchScore();}">
-        <button onclick="searchScore()">データ検索</button>
-
-        <div id="listContainer"></div>
+        <div class="student-row">
+            <input type="text" id="searchStudentId" placeholder="受験番号">
+            <button id="searchBtn" onclick="searchScore()">検索</button>
+        </div>
+        <div id="searchMessage"></div>
 
     </div>
     <div class="card">
@@ -591,11 +665,11 @@
 
                     document.getElementById(
                         'studentName'
-                    ).textContent = candidate.name;
+                    ).value = candidate.name;
 
                     document.getElementById(
                         'studentGender'
-                    ).textContent = candidate.gender;
+                    ).value = candidate.gender;
 
                     showStudentMessage(
                         '受験者を確認しました。保存完了まで受験番号は変更できません。',
@@ -662,11 +736,11 @@
 
             document.getElementById(
                 'studentName'
-            ).textContent = '未選択';
+            ).value = '未選択';
 
             document.getElementById(
                 'studentGender'
-            ).textContent = '未選択';
+            ).value = '未選択';
 
             const message =
                 document.getElementById('studentMessage');
@@ -716,11 +790,11 @@
 
             document.getElementById(
                 'studentName'
-            ).textContent = candidate.name;
+            ).value = candidate.name;
 
             document.getElementById(
                 'studentGender'
-            ).textContent = candidate.gender;
+            ).value = candidate.gender;
 
             showStudentMessage(
                 '受験者を確認しました',
@@ -998,13 +1072,13 @@
 
                 document.getElementById(
                     'studentName'
-                ).textContent =
-                    row.studentName || '未登録';
+                ).value =
+                    row.studentName || '未確定';
 
                 document.getElementById(
                     'studentGender'
-                ).textContent =
-                    row.studentGender || '未登録';
+                ).value =
+                    row.studentGender || '未確定';
 
                 showStudentMessage(
                     '編集中です。更新またはキャンセルするまで受験番号は変更できません。',
@@ -1228,32 +1302,7 @@
                 `${row.minus1 ? -1 : 0},` +
                 `${row.minus2 ? -1 : 0},` +
                 `${row.total}\n`;
-
-                listHtml += `
-                    <div class="record-item">
-                        <div>
-                            <div class="record-info">
-                                <strong>${row.studentId}</strong>
-                                合計 ${row.total}点
-                            </div>
-
-                            <div class="record-sub">
-                                線:${row.run1}
-                                ケ:${row.ken}
-                                座:${row.sit}
-                                速:${row.speed}
-                            </div>
-                        </div>
-
-                        <button class="edit-btn"
-                            onclick="editScore(${row.id})">
-                            編集
-                        </button>
-                    </div>
-                `;
-            });
-
-
+           });
                 document.getElementById('dataView').value = csv;
                 document.getElementById('recordCount').textContent = request.result.length;
                 document.getElementById('listContainer').innerHTML = listHtml || '<p style="color:#8e8e93; font-size:14px;">保存されたデータはありません</p>';
@@ -1293,38 +1342,39 @@
         }
 
         async function searchScore() {
-            const targetId =
-                document.getElementById(
-                    'searchStudentId'
-                ).value.trim();
+
+            const targetId = document.getElementById('searchStudentId').value.trim();
+            const message = document.getElementById('searchMessage');
+
+            message.textContent = '';
 
             if (!targetId) {
-                alert('受験番号を入力してください');
+                message.textContent = '受験番号を入力してください';
+                message.className = 'student-message error';
                 return;
             }
 
             const db = await openDB();
-            const tx =
-                db.transaction(STORE_NAME, 'readonly');
-            const store =
-                tx.objectStore(STORE_NAME);
-            const request =
-                store.getAll();
+            const tx = db.transaction(STORE_NAME,'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const request = store.getAll();
 
             request.onsuccess = function() {
+
                 const row =
                     request.result.find(
                         x => x.studentId === targetId
                     );
+
                 if (!row) {
-                    alert(
-                        `${targetId} のデータはありません`
-                    );
+                    message.textContent = `${targetId} のデータはありません`;
+                    message.className = 'student-message error';
                     return;
                 }
+
+                message.textContent = '';
                 editScore(row.id);
             };
-
         }
 
     async function importStudentCSV() {
