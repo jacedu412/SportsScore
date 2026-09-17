@@ -119,7 +119,7 @@
         <input type="radio" id="speed2" name="speed" value="2"><label for="speed2"><span>11秒未満</span><span class="point">2点</span></label>
         <input type="radio" id="speed1" name="speed" value="1"><label for="speed1"><span>11秒以上13秒未満</span><span class="point">1点</span></label>
         <input type="radio" id="speed0" name="speed" value="0"><label for="speed0"><span>13秒以上</span><span class="point">0点</span></label>
-        <input type="radio" id="speedExcluded" name="speed" value="0"><label for="speedExcluded"><span>計測対象外（コース短縮）</span><span class="point">0点</span></label>
+        <input type="radio" id="speedExcluded" name="speed" value="excluded"><label for="speedExcluded"><span>計測対象外（コース短縮）</span><span class="point">0点</span></label>
         <input type="radio" id="speedOther" name="speed" value="other"><label for="speedOther"><span>その他</span><span class="point">点数入力</span></label>
       </div>
       <div id="speedExcludedArea" class="reason-area">
@@ -312,6 +312,10 @@ function selectedScore(key, validate=true) {
     if (raw==='' && validate) return null;
     return raw==='' ? null : Number(raw);
   }
+  // スピードの計測対象外
+  if (radio.value==='excluded') {
+    return 0;
+  }
   return Number(radio.value);
 }
 function updateTotal() {
@@ -372,6 +376,7 @@ function readRecord() {
     studentName:studentMaster[id].name, 
     gender:studentMaster[id].gender,
     scores, 
+    selectedOptionIds,
     otherTexts, 
     isOther, 
     reasons,
